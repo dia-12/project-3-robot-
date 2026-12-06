@@ -14,45 +14,104 @@ left_motor.speed(0)
 right_motor.speed(0)
 
 ultrasonic_sensor_port = 5 # assign ultrasonic sensor port to D5
-dist = UltrasonicSensor(ultrasonic_sensor_port)
+ultrasonic = UltrasonicSensor(ultrasonic_sensor_port)
 
-#button_port = 22 # assign button sensor for D22
-#button = Button(button_port)
-
-# Before button is pressed, your program will be stuck in this loop
-#print("Press button on port 22 to run motors")
-#button.wait_for_press()
-#print("Starting...")
-
+#define variables
+dist = 10
 crashDist = 15
+slowDist = 25
+turnTime = 1
+sideTime = 2
+passTime = 3
 
+def get_distance():
+    dist = ultrasonic.get_distance()
+    return dist
+
+def forward ():
+    left_motor.speed(5)
+    right_motor.speed(5)
+    print("Moving forward")
+
+def stop():
+    left_motor.stop()
+    right_motor.stop()
+    print("Stopping robot")
+    
+def slow():
+    left_motor.speed(1)
+    right_motor.speed(1)
+    
+def turn_right():
+    left_motor.speed(4)
+    right_motor.speed(-4)
+    print("Turning right")
+    
+def turn_left():
+    left_motor.speed(-4)
+    right_motor.speed(4)
+    print("Turning left")
+
+def avoid_obstacle():
+    
+    stop()
+    time.sleep(0.2)
+    
+    turn_right()
+    time.sleep(turnTime)
+    
+    forward()
+    time.sleep(sideTime)
+    
+    turn_left()
+    time.sleep(turnTime)
+    
+    forward()
+    time.sleep(passTime)
+    
+    turn_left()
+    time.sleep(turnTime)
+    
+    forward()
+    time.sleep(sideTime)
+    
+    turn_right()
+    time.sleep(turnTime)
+    
+    stop()
+ 
+if dist <= crashDist:
+    stop()
+    turn_right()
+    
+elif dist <= 25:
+    slow()
+    print("Slow down")
+    
+else: 
+    forward()
+    
 # Main logic    
 try:
     while True:
         
-        try:
-            speedReg = 5
-         
-            left_motor.speed(speedReg)
-            right_motor.speed(speedReg)
+        dist = get_distance()
+        print("Distance:", dist)
         
-            if dist <= 25:
-                speedSlow = 1
-                left_motor.speed(speedSlow)
-                right_motor.speed(speedSlow)
-            if dist <= crashDist:
-                left_motor.speed(4)
-                right_motor.speed(2)
-        #PUT YOUR LOGIC HERE
-        #this infinite loop can be interrupted by ctrl+c a.k.a. keyboardInterrupt      
-
-            time.sleep(.2) # hold each loop/iteration for .2 seconds
-
-        except KeyboardInterrupt:
-            print("You pressed ctrl+C...")
-            left_motor.stop()
-            right_motor.stop()
-            break
+        if dist is None or dist <= 0:
+            stop()
+        elif dist <= crashDist:
+            avoid_obstacle()
+        elif dist <= slowDist:
+            slow()
+        else:
+            forward()
+            
+        time.sleep(0.1)
+        
+except KeyboardInterrupt:
+    print("Program stopped")
+    stop()       
              
 
 except IOError as error:
